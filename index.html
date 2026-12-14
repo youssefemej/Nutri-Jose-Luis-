@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi control diario de la sonda PEG</title>
+<style>
+  :root{
+    --fondo:#f6f3ec; --tarjeta:#ffffff; --texto:#1b2a2f; --verde:#1d6b57; --verde-claro:#dff1ea;
+    --rojo:#b3261e; --rojo-claro:#fde8e6; --gris:#5b6b70; --borde:#cfd8d4;
+  }
+  *{box-sizing:border-box}
+  html{font-size:20px}
+  body{margin:0;background:var(--fondo);color:var(--texto);font-family:"Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
+  header{background:var(--verde);color:#fff;padding:18px 16px}
+  header h1{margin:0;font-size:1.5rem}
+  header p{margin:4px 0 0;font-size:1rem}
+  main{max-width:720px;margin:0 auto;padding:12px}
+  section{background:var(--tarjeta);border:2px solid var(--borde);border-radius:16px;padding:16px;margin:14px 0}
+  h2{margin:0 0 10px;font-size:1.25rem;color:var(--verde)}
+  button{font:inherit;font-weight:700;min-height:56px;padding:10px 18px;border-radius:12px;border:2px solid var(--verde);background:var(--verde);color:#fff;cursor:pointer}
+  button.sec{background:#fff;color:var(--verde)}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid #f2b705;outline-offset:2px}
+  .toma{display:flex;align-items:center;gap:14px;padding:12px;border:2px solid var(--borde);border-radius:12px;margin:8px 0;cursor:pointer;background:#fff}
+  .toma input{width:34px;height:34px;flex:none;accent-color:var(--verde)}
+  .toma.hecho{background:var(--verde-claro);border-color:var(--verde)}
+  .toma b{font-size:1.15rem}
+  .pasos{margin:0;padding-left:1.3rem}
+  .pasos li{margin:6px 0}
+  .barra{height:30px;background:#e6ece9;border-radius:15px;overflow:hidden;border:2px solid var(--borde)}
+  .barra div{height:100%;background:var(--verde);width:0;transition:width .3s}
+  .fila{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .fila>*{flex:1 1 140px}
+  .grande{font-size:2.2rem;font-weight:800;text-align:center;margin:6px 0}
+  .alarma label{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--borde);cursor:pointer}
+  .alarma input{width:30px;height:30px;flex:none;accent-color:var(--rojo)}
+  #aviso{display:none;background:var(--rojo-claro);border:3px solid var(--rojo);border-radius:12px;padding:14px;margin-top:12px;font-weight:600}
+  #aviso.on{display:block}
+  .alcohol{background:var(--rojo-claro);border-color:var(--rojo)}
+  .alcohol h2{color:var(--rojo)}
+  select,input[type=number]{font:inherit;min-height:56px;padding:8px 12px;border:2px solid var(--borde);border-radius:12px;width:100%}
+  .menu li{margin:8px 0}
+  .nota{color:var(--gris);font-size:.9rem}
+  table{width:100%;border-collapse:collapse;margin-top:10px}
+  td,th{padding:8px;border-bottom:1px solid var(--borde);text-align:left}
+  #temp{font-size:3rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <h1>Mi control diario de la sonda</h1>
+  <p id="fecha"></p>
+</header>
+<main>
+
+<section>
+  <h2>1. Mis 5 tomas de hoy</h2>
+  <p class="nota">Toca cada toma cuando la hayas terminado.</p>
+  <div id="tomas"></div>
+  <p id="resumenTomas" class="grande"></p>
+</section>
+
+<section>
+  <h2>2. Cómo dar cada toma</h2>
+  <ol class="pasos">
+    <li>Lávate las manos y prepara todo.</li>
+    <li>Siéntate o ponte incorporado.</li>
+    <li>Pasa <b>30 ml de agua</b> por la sonda.</li>
+    <li>Pasa <b>250 ml de fórmula</b>, despacio, en <b>15 a 20 minutos</b>.</li>
+    <li>Pasa otros <b>30 ml de agua</b>.</li>
+    <li>Quédate sentado o incorporado <b>30 a 60 minutos</b> después.</li>
+    <li>Cepíllate suavemente la boca.</li>
+  </ol>
+  <div id="temp">20:00</div>
+  <div class="fila">
+    <button id="tIni">Empezar reloj de 20 minutos</button>
+    <button id="tPar" class="sec">Parar</button>
+  </div>
+</section>
+
+<section>
+  <h2>3. Agua que he tomado hoy</h2>
+  <p>Objetivo: <b>1.000 ml</b> de agua por la sonda, además de los lavados.</p>
+  <div class="barra"><div id="aguaBarra"></div></div>
+  <p id="aguaTxt" class="grande"></p>
+  <div class="fila">
+    <button id="aguaMas">+ 100 ml</button>
+    <button id="aguaMenos" class="sec">− 100 ml</button>
+  </div>
+</section>
+
+<section>
+  <h2>4. Lo que puedo tomar por la boca</h2>
+  <p class="nota">Si te han indicado lidocaína, úsala antes de tomarlo. Come despacio, sentado y en cucharadas pequeñas.</p>
+  <label for="dia"><b>Elige el día:</b></label>
+  <select id="dia">
+    <option value="0">Día 1</option><option value="1">Día 2</option><option value="2">Día 3</option>
+  </select>
+  <ul class="menu" id="menu"></ul>
+</section>
+
+<section class="alarma">
+  <h2>5. ¿Me ocurre algo de esto?</h2>
+  <label><input type="checkbox"> Fiebre o escalofríos</label>
+  <label><input type="checkbox"> Piel roja, dolor o pus alrededor de la sonda</label>
+  <label><input type="checkbox"> La sonda se ha salido o se ha movido</label>
+  <label><input type="checkbox"> La sonda no deja pasar nada, aunque la lave</label>
+  <label><input type="checkbox"> Vómitos o tripa muy hinchada</label>
+  <label><input type="checkbox"> Diarrea</label>
+  <label><input type="checkbox"> Toso al comer o beber</label>
+  <label><input type="checkbox"> Llevo 3 días sin ir al baño</label>
+  <label><input type="checkbox"> Casi no he orinado hoy o estoy muy mareado</label>
+  <div id="aviso">
+    <p style="margin:0 0 8px">Avisa hoy a tu enfermera de la sonda o a tu centro de salud.</p>
+    <p style="margin:0">Si te cuesta respirar, llama al <b>112</b>.</p>
+  </div>
+</section>
+
+<section class="alcohol">
+  <h2>Cero alcohol</h2>
+  <p>No tomes cerveza ni otro alcohol, ni por la boca ni por la sonda. Daña la boca, el hígado y retrasa tu recuperación. Si lo estás pasando mal, díselo a tu enfermera.</p>
+</section>
+
+<section>
+  <h2>6. Mi peso de cada semana</h2>
+  <p class="nota">Pésate una vez por semana, a la misma hora y con la misma ropa. Mi peso de referencia es 69,5 kg.</p>
+  <label for="peso"><b>Peso de hoy (kg):</b></label>
+  <input id="peso" type="number" inputmode="decimal" step="0.1" min="30" max="200">
+  <div class="fila"><button id="pesoGuardar">Guardar peso</button></div>
+  <table id="pesos"></table>
+</section>
+
+<section>
+  <button id="reset" class="sec" style="width:100%">Empezar un día nuevo (borrar las marcas de hoy)</button>
+  <p class="nota">Esta guía no sustituye las indicaciones de tu equipo sanitario. Si tienes dudas, pregunta.</p>
+</section>
+
+</main>
+<script>
+(function(){
+  var HORAS=["08:00","11:00","14:00","17:00","20:00"];
+  var MENU=[
+    ["Leche entera templada con cacao, 3 a 4 sorbos","Yogur natural entero, 3 a 4 cucharadas","Crema de calabaza y patata con aceite de oliva","Natillas, 3 a 4 cucharadas","Crema de lentejas pasada por el chino"],
+    ["Leche entera con cacao, 3 a 4 sorbos","Cuajada, 3 a 4 cucharadas","Puré fino de garbanzos y zanahoria del cocido, colado","Yogur líquido, unos sorbos","Crema de calabacín con quesito"],
+    ["Batido de leche y plátano maduro, 3 a 4 sorbos","Flan, 3 a 4 cucharadas","Puré de patata y merluza sin espinas, muy triturado","Helado de vainilla, 3 a 4 cucharadas","Crema de verduras con huevo bien cocido, triturada"]
+  ];
+  var NOMBRES=["Desayuno","Media mañana","Comida","Merienda","Cena"];
+  var hoy=new Date();
+  function iso(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+  var HOYISO=iso(hoy);
+  var estado={dia:HOYISO,tomas:[false,false,false,false,false],agua:0,alarmas:[],menu:0,pesos:[]};
+  var KEY="pegControlDiario";
+  function cargar(){
+    try{
+      var s=localStorage.getItem(KEY);
+      if(s){var o=JSON.parse(s);
+        estado.pesos=o.pesos||[];estado.menu=o.menu||0;
+        if(o.dia===HOYISO){estado.tomas=o.tomas||estado.tomas;estado.agua=o.agua||0;estado.alarmas=o.alarmas||[]}
+      }
+    }catch(e){}
+  }
+  function guardar(){try{localStorage.setItem(KEY,JSON.stringify(estado))}catch(e){}}
+  function $(id){return document.getElementById(id)}
+
+  $("fecha").textContent=hoy.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+
+  function pintarTomas(){
+    var cont=$("tomas");cont.innerHTML="";
+    HORAS.forEach(function(h,i){
+      var l=document.createElement("label");l.className="toma"+(estado.tomas[i]?" hecho":"");
+      var c=document.createElement("input");c.type="checkbox";c.checked=estado.tomas[i];
+      c.addEventListener("change",function(){estado.tomas[i]=c.checked;guardar();pintarTomas()});
+      var t=document.createElement("span");t.innerHTML="<b>"+h+"</b> · "+NOMBRES[i];
+      l.appendChild(c);l.appendChild(t);cont.appendChild(l);
+    });
+    var n=estado.tomas.filter(Boolean).length;
+    $("resumenTomas").textContent=n+" de 5 tomas hechas";
+  }
+  function pintarAgua(){
+    var p=Math.min(100,estado.agua/10);
+    $("aguaBarra").style.width=p+"%";
+    $("aguaTxt").textContent=estado.agua+" de 1.000 ml";
+  }
+  $("aguaMas").addEventListener("click",function(){estado.agua+=100;guardar();pintarAgua()});
+  $("aguaMenos").addEventListener("click",function(){estado.agua=Math.max(0,estado.agua-100);guardar();pintarAgua()});
+
+  function pintarMenu(){
+    $("dia").value=String(estado.menu);
+    var ul=$("menu");ul.innerHTML="";
+    MENU[estado.menu].forEach(function(m,i){
+      var li=document.createElement("li");li.innerHTML="<b>"+HORAS[i]+"</b> · "+m;ul.appendChild(li);
+    });
+  }
+  $("dia").addEventListener("change",function(){estado.menu=parseInt($("dia").value,10);guardar();pintarMenu()});
+
+  var cajas=document.querySelectorAll(".alarma input");
+  function pintarAlarmas(){
+    var hay=false;
+    cajas.forEach(function(c,i){c.checked=estado.alarmas.indexOf(i)>-1;if(c.checked)hay=true});
+    $("aviso").className=hay?"on":"";
+  }
+  cajas.forEach(function(c,i){
+    c.addEventListener("change",function(){
+      var k=estado.alarmas.indexOf(i);
+      if(c.checked&&k<0)estado.alarmas.push(i);
+      if(!c.checked&&k>-1)estado.alarmas.splice(k,1);
+      guardar();pintarAlarmas();
+    });
+  });
+
+  function pintarPesos(){
+    var t=$("pesos");
+    if(!estado.pesos.length){t.innerHTML="";return}
+    var h="<tr><th>Fecha</th><th>Peso</th></tr>";
+    estado.pesos.slice(-6).reverse().forEach(function(p){
+      var f=new Date(p.f+"T12:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"short"});
+      h+="<tr><td>"+f+"</td><td>"+String(p.kg).replace(".",",")+" kg</td></tr>";
+    });
+    t.innerHTML=h;
+  }
+  $("pesoGuardar").addEventListener("click",function(){
+    var v=parseFloat(String($("peso").value).replace(",","."));
+    if(!(v>30&&v<200)){$("peso").focus();return}
+    estado.pesos=estado.pesos.filter(function(p){return p.f!==HOYISO});
+    estado.pesos.push({f:HOYISO,kg:v});guardar();$("peso").value="";pintarPesos();
+  });
+
+  $("reset").addEventListener("click",function(){
+    estado.tomas=[false,false,false,false,false];estado.agua=0;estado.alarmas=[];guardar();
+    pintarTomas();pintarAgua();pintarAlarmas();window.scrollTo(0,0);
+  });
+
+  var seg=1200,reloj=null;
+  function pintarReloj(){var m=Math.floor(seg/60),s=seg%60;$("temp").textContent=("0"+m).slice(-2)+":"+("0"+s).slice(-2)}
+  function pitido(){
+    try{var A=window.AudioContext||window.webkitAudioContext;var a=new A();var o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();setTimeout(function(){o.stop()},700)}catch(e){}
+    try{if(navigator.vibrate)navigator.vibrate([300,150,300])}catch(e){}
+  }
+  $("tIni").addEventListener("click",function(){
+    if(reloj)clearInterval(reloj);seg=1200;pintarReloj();
+    reloj=setInterval(function(){
+      seg--;pintarReloj();
+      if(seg<=0){clearInterval(reloj);reloj=null;$("temp").textContent="¡Listo!";pitido()}
+    },1000);
+  });
+  $("tPar").addEventListener("click",function(){if(reloj){clearInterval(reloj);reloj=null}seg=1200;pintarReloj()});
+
+  cargar();pintarTomas();pintarAgua();pintarMenu();pintarAlarmas();pintarPesos();pintarReloj();
+})();
+</script>
+</body>
+</html>
